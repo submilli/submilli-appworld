@@ -33,9 +33,7 @@ JSON_TYPES = {
 
 
 def param_doc(p: spec.Param) -> str:
-    """The same text as the Packages' parameter doc comments (`gen_packages.param_doc`)."""
-    import gen_packages
-    return gen_packages.param_doc(p)
+    return spec.param_doc(p)
 
 
 def schema(api: spec.Api) -> dict[str, Any]:

@@ -12,11 +12,16 @@ runs/
 .submilli/
 .vscode/
 # Derived from AppWorld's protected API docs and responses. Committed only encrypted, in
-# generator/derived.bundle (scripts/bundle.py).
+# bundles/packages.bundle (scripts/bundle.py).
 packages/
 submilli.toml
 blueprint/
-generator/observed.json
-generator/types.json
-generator/notes.json
-.observe-server.log
+blueprint-readonly/
+bench/notes.json
+# The 2026-11-09 profile's Packages, unpacked from bundles/packages-2026-11-09.bundle.
+profiles/
+# Synthetic tasks derived from AppWorld's protected data: never commit in plaintext.
+synth/
+synth_challenge/
+# Archived run records (AppWorld-derived): never commit in plaintext.
+old/

@@ -116,27 +116,7 @@ async def visible_tools(model, task: harness.Task, worker: harness.Worker):
     for t in visible:
         t.args_schema = harness.nullable_optionals(t.args_schema)
         t.coroutine = structured_json(drop_nulls(t.coroutine))
-    if spec.SPLIT_COMPLETE:
-        visible = split_complete_task(visible)
     return visible, prediction
-
-
-def split_complete_task(visible: list) -> list:
-    """The answer-slip experiment's two completion tools (`spec.split_complete_task`), both calling the server's
-    `complete_task`, in place of it."""
-    from langchain_core.tools import StructuredTool
-    import arms.tools
-    original = next(t for t in visible if t.name == "supervisor__complete_task")
-    supervisor = spec.load(harness.DATA)["supervisor"]
-
-    def tool(api):
-        async def call(**arguments):
-            return await original.ainvoke({k: v for k, v in arguments.items() if v is not None})
-        return StructuredTool.from_function(coroutine=call, name=f"supervisor__{api.name}", description=api.description,
-                                            args_schema=arms.tools.schema(api))
-
-    split = [tool(api) for api in supervisor if api.name.startswith("complete_task")]
-    return [t for t in visible if t is not original] + split
 
 
 # This arm reads the passwords, so keep the installed description's credentials reference.

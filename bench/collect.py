@@ -26,16 +26,27 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PRICES = {
     "claude-haiku": {"in": 0.10, "out": 0.50, "read": 0.01, "write": 0.125,
                      "long_above": 100_000, "long": {"in": 0.50, "out": 2.50, "read": 0.05, "write": 0.625}},
+    "claude-haiku-high": {"in": 0.10, "out": 0.50, "read": 0.01, "write": 0.125,
+                     "long_above": 100_000, "long": {"in": 0.50, "out": 2.50, "read": 0.05, "write": 0.625}},
     "claude-sonnet": {"in": 2.00, "out": 10.00, "read": 0.20, "write": 2.50},
     "deepseek-flash": {"in": 0.30, "out": 1.20, "read": 0.006, "write": 0.30},
     "deepseek-flash-medium": {"in": 0.30, "out": 1.20, "read": 0.006, "write": 0.30},
     "gpt-sol": {"in": 2.00, "out": 10.00, "read": 0.10, "write": 2.50,
                 "long_above": 272_000, "long": {"in": 4.00, "out": 15.00, "read": 0.20, "write": 5.00}},
+    # GPT-6.2 Sol: same list rates as 6.1 Sol (third-party trackers, 2026-11-25; not yet checked on OpenAI's page).
+    "gpt-sol-6.2": {"in": 2.00, "out": 10.00, "read": 0.10, "write": 2.50,
+                    "long_above": 272_000, "long": {"in": 4.00, "out": 15.00, "read": 0.20, "write": 5.00}},
     "gpt-terra": {"in": 1.00, "out": 5.00, "read": 0.05, "write": 1.25,
                   "long_above": 272_000, "long": {"in": 2.00, "out": 7.50, "read": 0.10, "write": 2.50}},
     # GPT-6 Luna: Bedrock's US cross-region rate ($0.11/$0.55) less its 10% regional premium, not
     # checked against OpenAI's page.
     "gpt-luna": {"in": 0.10, "out": 0.50, "read": 0.01, "write": 0.125},
+    # GLM 5.3 Flash: Z.ai's first-party list rates (docs.z.ai, 2026-10); OpenRouter passes provider
+    # prices through, which differ by provider.
+    "glm-flash-max": {"in": 0.15, "out": 0.50, "read": 0.03, "write": 0.15},
+    "gpt-luna-max": {"in": 0.10, "out": 0.50, "read": 0.01, "write": 0.125},
+    # GLM 5.3: Bedrock Global CRIS, Standard tier (aws.amazon.com/bedrock/pricing, 2026-11-25), 30-minute cache writes.
+    "glm": {"in": 1.68, "out": 5.28, "read": 0.312, "write": 2.10},
 }
 
 
@@ -56,6 +67,13 @@ def call_cost(model: str, usage: dict) -> float:
             + read * price["read"] + write * price["write"]) / 1e6
 
 
+def run_cost(model: str, run: dict) -> float:
+    """A task's cost: the agent's model calls, and its verifiers' (run.py --verifiers) when it had them."""
+    transcripts = [run.get("transcript", [])] + [c.get("transcript", []) for c in
+                                                 (run.get("verifiers") or {}).get("calls", [])]
+    return sum(call_cost(model, m.get("usage") or {}) for t in transcripts for m in t if m["type"] == "ai")
+
+
 def load(round_name: str) -> list[dict]:
     runs = []
     for path in sorted(glob.glob(os.path.join(ROOT, "runs", round_name, "*", "*", "*.json"))):
@@ -69,8 +87,8 @@ def load(round_name: str) -> list[dict]:
 # GPT-6 Luna, GPT-6.1 Sol and Terra reasoning.effort medium (OpenAI model pages); DeepSeek thinking
 # on, effort high (api-docs.deepseek.com/guides/thinking_mode). Checked 2026-11-09.
 EFFORT = {
-    "claude-haiku": "medium", "claude-sonnet": "high", "deepseek-flash": "high", "deepseek-flash-medium": "medium",
-    "gpt-luna": "medium", "gpt-sol": "medium", "gpt-terra": "medium",
+    "claude-haiku": "medium", "claude-haiku-high": "high", "claude-sonnet": "high", "deepseek-flash": "high", "deepseek-flash-medium": "medium",
+    "gpt-luna": "medium", "gpt-luna-max": "max", "glm-flash-max": "max", "gpt-sol": "medium", "gpt-sol-6.2": "medium", "gpt-terra": "medium", "glm": "high",
 }
 
 
@@ -113,7 +131,7 @@ def summarize(runs: list[dict]) -> list[dict]:
             lenient = success or answer_slip(run)
             passed_lenient += lenient
             scenarios_lenient[scenario] = scenarios_lenient.get(scenario, True) and lenient
-            cost = sum(call_cost(model, m.get("usage") or {}) for m in run.get("transcript", []) if m["type"] == "ai")
+            cost = run_cost(model, run)
             costs.append(cost)
             usage = run.get("usage", {})
             calls.append(usage.get("model_calls", 0))

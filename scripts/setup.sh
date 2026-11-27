@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prepares a checkout: AppWorld at the pinned commit (with its Git LFS bundles, fetched without
 # git-lfs), the Python environment, AppWorld's data, the Submilli CLI and server, and the Packages
-# (unpacked from the encrypted generator/derived.bundle).
+# (unpacked from the encrypted bundles/packages.bundle).
 #
 #   scripts/setup.sh
 set -eu

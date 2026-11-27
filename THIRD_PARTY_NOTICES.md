@@ -27,13 +27,15 @@ implementations, tasks, solutions, and evaluation tests. Any public redistributi
 of that material or its derivatives must be encrypted, in addition to meeting
 the Apache 2.0 terms. See [AppWorld's license explanation](https://github.com/StonyBrookNLP/appworld#lock_with_ink_pen-license).
 
-`generator/derived.bundle` is encrypted using AppWorld's own bundle format. It
-contains generated TypeScript Packages and documentation, `submilli.toml`, and
-`generator/observed.json`, `generator/types.json`, and `generator/notes.json`.
-These derivatives normalize AppWorld's API documentation, omit harness-managed
-credentials, add response types inferred from documentation and observations,
-and add parameter notes. The archive also includes this notice, the full Apache
-2.0 license, and `packages/README_BEFORE_SHARING.md`.
+`bundles/packages.bundle` is encrypted using AppWorld's own bundle format. It
+contains the TypeScript Packages and their documentation, `submilli.toml`,
+`packages/INVENTORY.md` (where the Packages' docs differ from AppWorld's API
+documentation), and `bench/notes.json`. These derivatives started from AppWorld's
+API documentation and are maintained by hand: they omit harness-managed
+credentials, declare response types, return typed refusals, and add notes. The
+archive also includes this notice, the full Apache 2.0 license, and
+`packages/README_BEFORE_SHARING.md`. `bundles/packages-2026-11-09.bundle` holds,
+in the same format, the generated Packages of the 2026-11-09 results.
 
 Setup unpacks protected material locally. App descriptions are loaded from the
 installed AppWorld package at runtime. Unpacked material, run transcripts, and

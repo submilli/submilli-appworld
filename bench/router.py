@@ -58,4 +58,8 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=9000)
     parser.add_argument("--first-worker-port", type=int, default=9100)
     args = parser.parse_args()
-    uvicorn.run(make_app(args.first_worker_port), host="127.0.0.1", port=args.port, log_level="warning")
+    # Keep idle connections open longer than submilli-server's client pools them. Uvicorn's default of
+    # 5 s closed connections the client was about to reuse, so a program's call failed with
+    # "connection reset by peer" or "connection closed before message completed".
+    uvicorn.run(make_app(args.first_worker_port), host="127.0.0.1", port=args.port, log_level="warning",
+                timeout_keep_alive=300)
